@@ -1,0 +1,125 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ExDeanon.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+        mc:Ignorable="d"
+        d:DesignWidth="1100"
+        d:DesignHeight="640"
+        x:Class="ExDeanon.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/app-logo.ico"
+        Title="Фагот — цены"
+        Width="1000"
+        Height="700"
+        MinWidth="780"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        TransparencyLevelHint="None"
+        Background="#FAFAFA">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,160"
+          Margin="16"
+          RowSpacing="10"
+          Background="#FAFAFA">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <TextBlock VerticalAlignment="Center"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Text="Фагот — анализ цен" />
+            <Button Grid.Column="1"
+                    MinWidth="120"
+                    VerticalAlignment="Center"
+                    Content="Справка"
+                    Click="OnHelpClick" />
+        </Grid>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Spacing="16"
+                    VerticalAlignment="Center">
+            <Button Content="Load DBF Files"
+                    MinWidth="130"
+                    Click="OnLoadFilesClick" />
+            <Button Content="Process"
+                    MinWidth="130"
+                    Click="OnProcessClick" />
+            <Button Content="Одобрить"
+                    MinWidth="130"
+                    Click="OnApproveClick" />
+            <ToggleSwitch VerticalAlignment="Center"
+                          OnContent="Общая наценка"
+                          OffContent="Общая наценка"
+                          IsChecked="{Binding ColumnSettings.UseGlobalMarkup, Mode=TwoWay}"
+                          ToolTip.Tip="Вкл.: колонка «Рек.цена» считается от общей наценки к закупу (см. Справка). Выкл.: рекомендация по строке (итоговая цена)." />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2"
+                   FontStyle="Italic"
+                   Text="{Binding StatusMessage}" />
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Grid.Column="0"
+                     Watermark="Поиск по наименованию…"
+                     Text="{Binding SearchText, Mode=TwoWay}"
+                     AcceptsReturn="False" />
+            <Button Grid.Column="1"
+                    Content="✕"
+                    MinWidth="32"
+                    ToolTip.Tip="Очистить поиск"
+                    Click="OnClearSearchClick" />
+        </Grid>
+
+        <Border Grid.Row="4"
+                BorderThickness="1"
+                BorderBrush="#D0D0D0"
+                Background="#FFFFFF"
+                CornerRadius="4"
+                Padding="4">
+            <Grid RowDefinitions="Auto,*" RowSpacing="0">
+                <Border Grid.Row="0"
+                        BorderThickness="0,0,0,1"
+                        BorderBrush="#C8C8C8"
+                        Background="#ECECEC"
+                        Height="28"
+                        ClipToBounds="True">
+                    <Canvas x:Name="BandHeaderCanvas"
+                            Height="28" />
+                </Border>
+                <dg:DataGrid x:Name="ProductDataGrid"
+                             Grid.Row="1"
+                             ItemsSource="{Binding FilteredProductRows}"
+                             AutoGenerateColumns="False"
+                             IsReadOnly="True"
+                             CanUserResizeColumns="True"
+                             GridLinesVisibility="Horizontal"
+                             HeadersVisibility="Column" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="5"
+                BorderThickness="1"
+                BorderBrush="#D0D0D0"
+                Background="#FFFFFF"
+                CornerRadius="4"
+                Padding="8">
+            <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="Журнал" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Opacity="0.7" Text="Ctrl+C — копировать выделенное" />
+                    <Button Grid.Column="2" Content="Копировать выделенное" Click="OnCopySelectedLogsClick" />
+                    <Button Grid.Column="3" Content="Копировать всё" Click="OnCopyAllLogsClick" />
+                    <Button Grid.Column="4" Content="Очистить журнал" Click="OnClearLogsClick" />
+                    <Button Grid.Column="5" Content="Экспорт в .txt…" Click="OnExportLogsClick" />
+                </Grid>
+                <ListBox x:Name="LogsListBox"
+                         Grid.Row="1"
+                         ItemsSource="{Binding Logs}"
+                         SelectionMode="Multiple"
+                         KeyDown="OnLogsListBoxKeyDown" />
+            </Grid>
+        </Border>
+    </Grid>
+
+</Window>

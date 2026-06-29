@@ -1,0 +1,35 @@
+# ---- Build output ----
+[Bb]in/
+[Oo]bj/
+publish/
+net8.0-windows/
+*.dll
+*.pdb
+
+# ---- IDE / OS ----
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+
+# ---- Logs / temp ----
+*.log
+build_log.txt
+publish_log.txt
+
+# ---- Tooling (not part of the app) ----
+.venv-icon/
+.claude/
+CLAUDE.md
+
+# ---- Test data / samples ----
+sample/
+samples/
+*.dbf
+*.zip
+
+# ---- Local settings / secrets ----
+settings.json
+*.local.json

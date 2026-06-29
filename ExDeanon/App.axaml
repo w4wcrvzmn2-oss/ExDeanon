@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ExDeanon.App"
+             xmlns:local="using:ExDeanon"
+             xmlns:converter="using:ExDeanon.Converters"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <converter:HexColorBrushConverter x:Key="HexColorBrushConverter"/>
+        <converter:IsNotEmptyStringConverter x:Key="IsNotEmptyStringConverter"/>
+        <converter:HintAccentToBrushConverter x:Key="HintAccentToBrushConverter"/>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+  
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <!-- Windows 11: Fluent может применять Mica/полупрозрачный клиент — без этого «просвечивает» рабочий стол. -->
+        <Style Selector="Window">
+            <Setter Property="TransparencyLevelHint" Value="None" />
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,341 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ExDeanon.ViewModels"
+        xmlns:models="using:ExDeanon.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="640"
+        d:DesignHeight="560"
+        x:Class="ExDeanon.Views.HelpWindow"
+        x:Name="HelpRoot"
+        x:DataType="vm:HelpWindowViewModel"
+        Title="Справка"
+        Width="940"
+        Height="700"
+        MinWidth="560"
+        MinHeight="460"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        TransparencyLevelHint="None"
+        Background="#FAFAFA">
+
+    <DockPanel Margin="12" Background="#FAFAFA">
+        <Button DockPanel.Dock="Bottom"
+                HorizontalAlignment="Right"
+                MinWidth="100"
+                Margin="0,12,0,0"
+                Content="Закрыть"
+                Click="OnCloseClick" />
+
+        <TabControl TabStripPlacement="Top">
+            <TabItem Header="Колонки DBF">
+                <ScrollViewer Padding="4">
+                    <Border Padding="12"
+                            CornerRadius="6"
+                            BorderThickness="2"
+                            BorderBrush="{Binding Settings.MainSheetCardAccentHex, Converter={StaticResource HexColorBrushConverter}}">
+                        <StackPanel Spacing="12">
+                        <TextBlock FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Text="Настройка полей DBF" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Opacity="0.85"
+                                   Text="Обязательно до Process: колонка наименования и хотя бы одна колонка цен (через запятую). Остальные поля можно оставить пустыми." />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="#E65100"
+                                   Text="{Binding Settings.MainSheetValidationHint}"
+                                   IsVisible="{Binding Settings.MainSheetHintVisible}" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Opacity="0.85"
+                                   Text="Таблица «Топ»: код, цена Топ, наименование, производитель, страна — имена полей DBF (необязательные можно пустыми). Файлы: «фагот»/«fagot» в имени — прайс Фагот; ftp_ / ftp- — как прайс с FTP; остальные DBF — внешние." />
+                        <TextBlock TextWrapping="Wrap"
+                                   Opacity="0.85"
+                                   Text="Колонка закупа и «Общая наценка» — как на главном окне." />
+                        <TextBox Watermark="Колонка наименования (например: NAME)"
+                                 Text="{Binding Settings.ProductNameColumn}" />
+                        <TextBox Watermark="Колонка кода товара (необязательно)"
+                                 Text="{Binding Settings.ProductCodeColumn}" />
+                        <TextBox Watermark="Колонка цены «Топ» (необязательно)"
+                                 Text="{Binding Settings.TopPriceColumn}" />
+                        <TextBox Watermark="Колонка производителя (необязательно)"
+                                 Text="{Binding Settings.ManufacturerColumn}" />
+                        <TextBox Watermark="Колонка страны (необязательно)"
+                                 Text="{Binding Settings.CountryColumn}" />
+                        <TextBox Watermark="Колонки цен через запятую (например: PRICE1,PRICE2)"
+                                 Text="{Binding Settings.PriceColumnsInput}" />
+                        <TextBox Watermark="Колонка закупочной цены (например: OPT) — необязательно"
+                                 Text="{Binding Settings.SupplierPriceColumn}" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="FTP">
+                <Grid RowDefinitions="Auto,Auto,Auto,140,*,Auto" Margin="4" RowSpacing="8">
+                    <TextBlock Grid.Row="0"
+                               TextWrapping="Wrap"
+                               Opacity="0.85"
+                               Text="Для каждого источника укажите режим (FTP или локальный/сетевой DBF), кодировку чтения и имена колонок. Отметьте «Прайс Фагот (Топ)» у источника, с которого в основную таблицу подставляется «Топ · цена» (по наименованию). Колонка «Цена в прайсе» — цена этого поставщика в их DBF." />
+
+                    <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                        <Button Margin="0,0,10,6" MinWidth="140" Content="Добавить FTP" Command="{Binding AddFtpCommand}" />
+                        <Button Margin="0,0,10,6" MinWidth="180" Content="Сохранить в программе" Command="{Binding SaveSettingsCommand}" />
+                        <Button Margin="0,0,10,6" MinWidth="200" Content="Обновить список с FTP" Command="{Binding RefreshFtpCatalogCommand}" />
+                        <Button Margin="0,0,10,6" MinWidth="160" Content="Экспорт источников" Click="OnExportSourcesClick" />
+                        <Button Margin="0,0,10,6" MinWidth="160" Content="Импорт источников" Click="OnImportSourcesClick" />
+                    </WrapPanel>
+
+                    <StackPanel Grid.Row="2" Spacing="2">
+                        <TextBlock FontWeight="SemiBold" Text="Подключённые источники — отметьте, какие загружать при Process" />
+                        <TextBlock FontSize="11"
+                                   Opacity="0.65"
+                                   Text="Галочка слева — загружать этот источник. «наш» — загрузить как наш прайс (Фагот). Снятая галочка источник не удаляет." />
+                    </StackPanel>
+
+                    <Border Grid.Row="3" BorderThickness="1" BorderBrush="#D0D0D0" Background="#FFFFFF" CornerRadius="4" Padding="4">
+                        <ListBox ItemsSource="{Binding Settings.FtpPricelistSources}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:FtpPricelistSource">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2" ColumnSpacing="8">
+                                        <CheckBox VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsEnabledForLoad}"
+                                                  ToolTip.Tip="Загружать этот источник при нажатии Process" />
+                                        <TextBlock Grid.Column="1"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding LoadListLabel}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <CheckBox Grid.Column="2"
+                                                  VerticalAlignment="Center"
+                                                  Content="наш"
+                                                  IsChecked="{Binding IsFagotTopPriceSource}"
+                                                  ToolTip.Tip="Загрузить как наш прайс (Фагот)" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="4">
+                        <ItemsControl ItemsSource="{Binding Settings.FtpPricelistSources}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:FtpPricelistSource">
+                                    <Expander Margin="0,0,0,8"
+                                              Header="{Binding LoadListLabel}"
+                                              BorderThickness="2"
+                                              BorderBrush="{Binding CardAccentHex, Converter={StaticResource HexColorBrushConverter}}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{Binding ConfigValidationHint}"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="#E65100"
+                                                   IsVisible="{Binding ConfigHintVisible}" />
+                                        <Border Background="#EEEEEE"
+                                                BorderBrush="#D0D0D0"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="8"
+                                                IsVisible="{Binding MergeOutcomeLineVisible}">
+                                            <TextBlock FontStyle="Italic"
+                                                       Text="{Binding MergeOutcomeDisplayText}"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{Binding MergeAccent, Converter={StaticResource HintAccentToBrushConverter}}" />
+                                        </Border>
+                                        <Border Padding="10"
+                                                BorderThickness="1"
+                                                BorderBrush="#E0E0E0"
+                                                CornerRadius="4">
+                                        <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+                                            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Название" />
+                                            <TextBox Grid.Row="0" Grid.Column="1" Watermark="Подпись в таблице" Text="{Binding DisplayName}" />
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Режим источника" />
+                                            <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding SourceModeIndex}">
+                                                <ComboBoxItem>FTP</ComboBoxItem>
+                                                <ComboBoxItem>Локальный/сетевой DBF</ComboBoxItem>
+                                            </ComboBox>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Путь к DBF (лок/сеть)" IsVisible="{Binding IsLocalFileSource}" />
+                                            <TextBox Grid.Row="2" Grid.Column="1" Watermark="\\server\share\price.dbf или /mnt/share/price.dbf" Text="{Binding LocalDbfPath}" IsVisible="{Binding IsLocalFileSource}" />
+
+                                            <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Хост" IsVisible="{Binding IsFtpSource}" />
+                                            <TextBox Grid.Row="3" Grid.Column="1" Watermark="ftp.example.com" Text="{Binding Host}" IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Порт" IsVisible="{Binding IsFtpSource}" />
+                                            <NumericUpDown Grid.Row="4"
+                                                           Grid.Column="1"
+                                                           Minimum="1"
+                                                           Maximum="65535"
+                                                           Increment="1"
+                                                           Value="{Binding Port}"
+                                                           IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="Логин" IsVisible="{Binding IsFtpSource}" />
+                                            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding UserName}" IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Text="Пароль" IsVisible="{Binding IsFtpSource}" />
+                                            <TextBox Grid.Row="6" Grid.Column="1" PasswordChar="*" Text="{Binding Password}" IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" Text="Путь на FTP" IsVisible="{Binding IsFtpSource}" />
+                                            <TextBox Grid.Row="7" Grid.Column="1" Watermark="/prices" Text="{Binding RemoteDirectory}" IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" Text="Файл DBF" IsVisible="{Binding IsFtpSource}" />
+                                            <TextBox Grid.Row="8" Grid.Column="1" Watermark="price.dbf" Text="{Binding RemoteFileName}" IsVisible="{Binding IsFtpSource}" />
+
+                                            <TextBlock Grid.Row="9" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="Прайс Фагот (Топ)" />
+                                            <CheckBox Grid.Row="9"
+                                                      Grid.Column="1"
+                                                      VerticalAlignment="Center"
+                                                      Content="Использовать колонку «Топ» этого прайса в основной таблице"
+                                                      IsChecked="{Binding IsFagotTopPriceSource}" />
+
+                                            <TextBlock Grid.Row="10" Grid.Column="0" VerticalAlignment="Center" Text="Кодировка DBF" />
+                                            <ComboBox Grid.Row="10" Grid.Column="1" SelectedIndex="{Binding DbfEncodingIndex}">
+                                                <ComboBoxItem>DOS-866</ComboBoxItem>
+                                                <ComboBoxItem>Windows-1251</ComboBoxItem>
+                                                <ComboBoxItem>UTF-8</ComboBoxItem>
+                                            </ComboBox>
+
+                                            <TextBlock Grid.Row="11" Grid.Column="0" VerticalAlignment="Center" Text="Добавлен (UTC)" />
+                                            <TextBlock Grid.Row="11"
+                                                       Grid.Column="1"
+                                                       VerticalAlignment="Center"
+                                                       Opacity="0.9"
+                                                       Text="{Binding CreatedAtUtc, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+
+                                            <StackPanel Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+                                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="Колонки в этом DBF" />
+                                                <Button Content="Колонки из файла"
+                                                        Command="{Binding #HelpRoot.DataContext.AutoDetectColumnsCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="Прочитать поля DBF и подставить колонки автоматически (локальный файл)" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Row="13" Grid.Column="0" VerticalAlignment="Center" Text="Наименование *" />
+                                            <TextBox Grid.Row="13" Grid.Column="1" Watermark="NAME" Text="{Binding FtpProductNameColumn}" />
+
+                                            <TextBlock Grid.Row="14" Grid.Column="0" VerticalAlignment="Center" Text="Код товара" />
+                                            <TextBox Grid.Row="14" Grid.Column="1" Text="{Binding FtpProductCodeColumn}" />
+
+                                            <TextBlock Grid.Row="15" Grid.Column="0" VerticalAlignment="Center" Text="Производитель" />
+                                            <TextBox Grid.Row="15" Grid.Column="1" Text="{Binding FtpManufacturerColumn}" />
+
+                                            <TextBlock Grid.Row="16" Grid.Column="0" VerticalAlignment="Center" Text="Страна" />
+                                            <TextBox Grid.Row="16" Grid.Column="1" Text="{Binding FtpCountryColumn}" />
+
+                                            <TextBlock Grid.Row="17" Grid.Column="0" VerticalAlignment="Center" Text="Цена Топ" />
+                                            <TextBox Grid.Row="17" Grid.Column="1" Watermark="поле DBF" Text="{Binding FtpTopPriceColumn}" />
+
+                                            <TextBlock Grid.Row="18" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="Цена в прайсе" />
+                                            <TextBox Grid.Row="18" Grid.Column="1" Watermark="колонка цены поставщика" Text="{Binding FtpTradePriceColumn}" />
+
+                                            <TextBlock Grid.Row="19" Grid.Column="0" VerticalAlignment="Center" Text="Цены (через ,)" />
+                                            <TextBox Grid.Row="19" Grid.Column="1" Watermark="PRICE1,PRICE2" Text="{Binding FtpPriceColumnsInput}" />
+
+                                            <TextBlock Grid.Row="20" Grid.Column="0" VerticalAlignment="Center" Text="Закуп" />
+                                            <TextBox Grid.Row="20" Grid.Column="1" Text="{Binding FtpSupplierPriceColumn}" />
+
+                                            <TextBlock Grid.Row="21" Grid.Column="0" VerticalAlignment="Center" Text="Корректировка цены, %" />
+                                            <TextBox Grid.Row="21"
+                                                     Grid.Column="1"
+                                                     Watermark="7(= -7%), &amp;(= -7%), +7, -7, 2.5%"
+                                                     Text="{Binding SourcePriceAdjustmentInput}" />
+
+                                            <StackPanel Grid.Row="22" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+                                                <CheckBox Content="PASV" IsChecked="{Binding UsePassive}" IsVisible="{Binding IsFtpSource}" />
+                                                <CheckBox Content="FTPS" IsChecked="{Binding UseFtps}" IsVisible="{Binding IsFtpSource}" />
+                                                <Button Content="Дублировать"
+                                                        Command="{Binding #HelpRoot.DataContext.DuplicateFtpCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="Удалить"
+                                                        Command="{Binding #HelpRoot.DataContext.RemoveFtpCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="5"
+                               FontStyle="Italic"
+                               Text="{Binding FtpPanelStatus}"
+                               TextWrapping="Wrap" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Автоматизация">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="4" RowSpacing="8">
+                    <TextBlock Grid.Row="0"
+                               TextWrapping="Wrap"
+                               Opacity="0.85"
+                               Text="Задачи работают в фоне (в трее): по таймеру скачивают прайсы и записывают рекомендованные цены в «наши» DBF (как Process + Одобрить). Локальные файлы открываются только в момент запуска задачи — между запусками не блокируются, их может перезаписывать внешний загрузчик. Закрытие окна сворачивает программу в трей; выход — из меню трея." />
+
+                    <Button Grid.Row="1"
+                            HorizontalAlignment="Left"
+                            MinWidth="160"
+                            Content="Добавить задачу"
+                            Command="{Binding AddTaskCommand}" />
+
+                    <ScrollViewer Grid.Row="2">
+                        <ItemsControl ItemsSource="{Binding Settings.AutomationTasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:AutomationTask">
+                                    <Border Margin="0,0,0,10"
+                                            Padding="10"
+                                            BorderThickness="1"
+                                            BorderBrush="#D0D0D0"
+                                            CornerRadius="6">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                                <CheckBox Grid.Column="0" VerticalAlignment="Center" Content="Вкл" IsChecked="{Binding IsEnabled}" />
+                                                <TextBox Grid.Column="1" Watermark="Название задачи" Text="{Binding Name}" />
+                                                <Button Grid.Column="2"
+                                                        Content="Выполнить сейчас"
+                                                        Command="{Binding #HelpRoot.DataContext.RunTaskNowCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Grid.Column="3"
+                                                        Content="Удалить"
+                                                        Command="{Binding #HelpRoot.DataContext.RemoveTaskCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,120,*" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Интервал, мин" />
+                                                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="1440" Increment="1" Value="{Binding IntervalMinutes}" />
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontStyle="Italic" Opacity="0.8" Text="{Binding StatusText}" />
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Папка вывода" />
+                                                <TextBox Grid.Column="1"
+                                                         Watermark="Пусто — перезапись исходного «наш»-файла. Иначе папка, в т.ч. сетевая: \\server\share\out"
+                                                         Text="{Binding OutputFolder}" />
+                                            </Grid>
+
+                                            <TextBlock FontWeight="SemiBold" Text="Прайсы задачи (вкл · «наш» · наценка %)" />
+                                            <ItemsControl ItemsSource="{Binding Sources}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:AutomationTaskSource">
+                                                        <Grid ColumnDefinitions="Auto,*,Auto,150" Margin="0,2" ColumnSpacing="8">
+                                                            <CheckBox Grid.Column="0" VerticalAlignment="Center" Content="вкл" IsChecked="{Binding Included}" />
+                                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding SourceLabel}" TextTrimming="CharacterEllipsis" />
+                                                            <CheckBox Grid.Column="2" VerticalAlignment="Center" Content="наш" IsChecked="{Binding IsOurs}" />
+                                                            <TextBox Grid.Column="3" Watermark="наценка %: 7 / +5 / &amp;" Text="{Binding AdjustmentInput}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
