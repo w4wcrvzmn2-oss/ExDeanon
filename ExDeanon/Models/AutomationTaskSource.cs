@@ -20,7 +20,7 @@ public partial class AutomationTaskSource : ObservableObject
     [ObservableProperty]
     private bool _included = true;
 
-    /// <summary>Это наш прайс (Фагот) в рамках этой задачи — в него пишутся рекомендованные цены.</summary>
+    /// <summary>Это наш прайс (наш прайс) в рамках этой задачи — в него пишутся рекомендованные цены.</summary>
     [ObservableProperty]
     private bool _isOurs;
 

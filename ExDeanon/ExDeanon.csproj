@@ -10,9 +10,9 @@
     <!-- Метаданные сборки — видны в «Свойства файла → Подробно» в Windows. -->
     <Authors>Эздыев Саид Махмадович</Authors>
     <Company>Эздыев Саид Махмадович</Company>
-    <Product>Фагот — цены</Product>
-    <AssemblyTitle>Фагот — анализ цен</AssemblyTitle>
-    <Description>Фагот — анализ цен. Автор: Эздыев Саид Махмадович.</Description>
+    <Product>ExDeanon — анализ цен</Product>
+    <AssemblyTitle>ExDeanon — анализ цен</AssemblyTitle>
+    <Description>ExDeanon — анализ цен. Автор: Эздыев Саид Махмадович.</Description>
     <Copyright>© Эздыев Саид Махмадович</Copyright>
     <Version>1.0.0</Version>
     <FileVersion>1.0.0.0</FileVersion>

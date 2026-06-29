@@ -127,7 +127,7 @@ public partial class App : Application
         var trayIcon = new TrayIcon
         {
             Icon = icon,
-            ToolTipText = "Фагот — цены",
+            ToolTipText = "ExDeanon — анализ цен",
             IsVisible = true,
             Menu = new NativeMenu { showItem, runItem, exitItem }
         };

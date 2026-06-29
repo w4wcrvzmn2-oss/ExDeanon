@@ -12,8 +12,8 @@ public sealed class ProductGridRow
     /// <summary>Рек. цена: с учётом переключателя «Общая наценка».</summary>
     public decimal? RecommendedPrice { get; set; }
 
-    public decimal? FagotPrice { get; set; }
-    public string FagotRub { get; set; } = "0.00";
+    public decimal? OwnPrice { get; set; }
+    public string OwnRub { get; set; } = "0.00";
 
     public decimal? Ftp0Price { get; set; }
     public string? Ftp0Rub { get; set; }

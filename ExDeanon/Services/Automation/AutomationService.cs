@@ -180,7 +180,7 @@ public sealed class AutomationService : IAutomationService
                 ? null
                 : Path.Combine(plan.OutputFolder, Path.GetFileName(path));
 
-            FagotUpdateResult result = await _export.ApplyFagotSupplementInPlaceAsync(
+            OwnUpdateResult result = await _export.ApplyOwnSupplementInPlaceAsync(
                 path,
                 priceColumns,
                 src.FtpProductNameColumn.Trim(),
@@ -235,7 +235,7 @@ public sealed class AutomationService : IAutomationService
             .ToList();
 
         // Если в задаче явно не отмечен ни один «наш» — берём источники с глобальным
-        // флагом карточки «Прайс Фагот (Топ)». Так задача работает «из коробки».
+        // флагом карточки «Наш прайс (Топ)». Так задача работает «из коробки».
         bool anyExplicitOurs = included.Any(s => s.IsOurs);
 
         var run = new DbfColumnSettings();
@@ -244,10 +244,10 @@ public sealed class AutomationService : IAutomationService
         foreach (AutomationTaskSource ts in included)
         {
             FtpPricelistSource orig = byId[ts.SourceId];
-            bool effectiveOurs = anyExplicitOurs ? ts.IsOurs : orig.IsFagotTopPriceSource;
+            bool effectiveOurs = anyExplicitOurs ? ts.IsOurs : orig.IsOwnTopPriceSource;
 
             FtpPricelistSource clone = orig.CloneForRun();
-            clone.IsFagotTopPriceSource = effectiveOurs;
+            clone.IsOwnTopPriceSource = effectiveOurs;
             // Пустая задачная наценка — берём корректировку из карточки источника.
             clone.SourcePriceAdjustmentInput = string.IsNullOrWhiteSpace(ts.AdjustmentInput)
                 ? orig.SourcePriceAdjustmentInput

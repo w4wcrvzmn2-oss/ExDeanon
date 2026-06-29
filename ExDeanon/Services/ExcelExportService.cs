@@ -50,9 +50,9 @@ public sealed class ExcelExportService : IExcelExportService
         sheet.Cell(1, column++).Value = "Страна";
         sheet.Cell(1, column++).Value = "Топ · цена";
 
-        foreach (string c in report.FagotColumns)
+        foreach (string c in report.OwnColumns)
         {
-            sheet.Cell(1, column++).Value = $"Фагот: {c}";
+            sheet.Cell(1, column++).Value = $"Наш: {c}";
         }
 
         foreach (string c in report.FtpSupplierColumns)
@@ -70,7 +70,7 @@ public sealed class ExcelExportService : IExcelExportService
         sheet.Cell(1, column++).Value = "% расчёта";
         sheet.Cell(1, column).Value = "Итоговая цена";
 
-        int totalColumns = 5 + report.FagotColumns.Count +
+        int totalColumns = 5 + report.OwnColumns.Count +
                            report.FtpSupplierColumns.Count + report.CompetitorColumns.Count + 4;
 
         int dataStartRow = 2;
@@ -94,9 +94,9 @@ public sealed class ExcelExportService : IExcelExportService
             sheet.Cell(rowIndex, currentColumn++).Value = row.Country ?? string.Empty;
             sheet.Cell(rowIndex, currentColumn++).Value = row.TopListPrice?.ToString("0.##", CultureInfo.InvariantCulture) ?? string.Empty;
 
-            foreach (string fc in report.FagotColumns)
+            foreach (string fc in report.OwnColumns)
             {
-                row.FagotPrices.TryGetValue(fc, out decimal? p);
+                row.OwnPrices.TryGetValue(fc, out decimal? p);
                 sheet.Cell(rowIndex, currentColumn++).Value = p?.ToString("0.##", CultureInfo.InvariantCulture) ?? string.Empty;
             }
 
@@ -124,7 +124,7 @@ public sealed class ExcelExportService : IExcelExportService
         return path;
     }
 
-    public Task<FagotUpdateResult> ApplyFagotSupplementInPlaceAsync(
+    public Task<OwnUpdateResult> ApplyOwnSupplementInPlaceAsync(
         string sourceDbfPath,
         IReadOnlyList<string> priceColumns,
         string productNameColumn,
@@ -136,7 +136,7 @@ public sealed class ExcelExportService : IExcelExportService
     {
         if (!File.Exists(sourceDbfPath))
         {
-            return Task.FromResult(new FagotUpdateResult(false, null, 0, 0, "Исходный DBF не найден."));
+            return Task.FromResult(new OwnUpdateResult(false, null, 0, 0, "Исходный DBF не найден."));
         }
 
         Func<PricingRow, decimal?> getPrice = priceSelector ?? (r => r.FinalPrice);
@@ -149,7 +149,7 @@ public sealed class ExcelExportService : IExcelExportService
         bool inPlace = string.IsNullOrWhiteSpace(destinationPath) ||
             string.Equals(Path.GetFullPath(destinationPath), Path.GetFullPath(sourceDbfPath), StringComparison.OrdinalIgnoreCase);
         string finalDest = inPlace ? sourceDbfPath : destinationPath!;
-        string tempPath = Path.Combine(Path.GetTempPath(), $"exdeanon_fagot_update_{Guid.NewGuid():N}.dbf");
+        string tempPath = Path.Combine(Path.GetTempPath(), $"exdeanon_own_update_{Guid.NewGuid():N}.dbf");
         int totalRows = 0;
         int updatedRows = 0;
 
@@ -159,7 +159,7 @@ public sealed class ExcelExportService : IExcelExportService
 
             if (data.Length < 32)
             {
-                return Task.FromResult(new FagotUpdateResult(false, null, 0, 0, "Некорректный DBF: слишком короткий файл."));
+                return Task.FromResult(new OwnUpdateResult(false, null, 0, 0, "Некорректный DBF: слишком короткий файл."));
             }
 
             int recordCount = ReadInt32LE(data, 4);
@@ -167,7 +167,7 @@ public sealed class ExcelExportService : IExcelExportService
             int recordLength = ReadInt16LE(data, 10);
             if (recordCount < 0 || headerLength <= 0 || recordLength <= 1)
             {
-                return Task.FromResult(new FagotUpdateResult(false, null, 0, 0, "Некорректный заголовок DBF."));
+                return Task.FromResult(new OwnUpdateResult(false, null, 0, 0, "Некорректный заголовок DBF."));
             }
 
             List<DbfFieldDescriptor> fields = ReadFieldDescriptors(data, headerLength);
@@ -185,7 +185,7 @@ public sealed class ExcelExportService : IExcelExportService
 
             if (nameField is null || priceFields.Count == 0)
             {
-                return Task.FromResult(new FagotUpdateResult(false, null, 0, 0, "Не найдена колонка имени или цены в DBF."));
+                return Task.FromResult(new OwnUpdateResult(false, null, 0, 0, "Не найдена колонка имени или цены в DBF."));
             }
 
             Encoding enc;
@@ -256,11 +256,11 @@ public sealed class ExcelExportService : IExcelExportService
             }
 
             File.Copy(tempPath, finalDest, overwrite: true);
-            return Task.FromResult(new FagotUpdateResult(true, null, totalRows, updatedRows));
+            return Task.FromResult(new OwnUpdateResult(true, null, totalRows, updatedRows));
         }
         catch (Exception ex)
         {
-            return Task.FromResult(new FagotUpdateResult(false, null, totalRows, updatedRows, ex.Message));
+            return Task.FromResult(new OwnUpdateResult(false, null, totalRows, updatedRows, ex.Message));
         }
         finally
         {

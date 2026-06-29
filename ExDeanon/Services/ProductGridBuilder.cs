@@ -47,7 +47,7 @@ public static class ProductGridBuilder
 
         foreach (PricingRow row in report.Rows)
         {
-            decimal? fagotMin = MinDict(row.FagotPrices);
+            decimal? ownMin = MinDict(row.OwnPrices);
 
             decimal? recommended = ResolveRecommendedPrice(row, report, useGlobalMarkup);
 
@@ -59,18 +59,18 @@ public static class ProductGridBuilder
                 Manufacturer = row.Manufacturer ?? string.Empty,
                 Country = row.Country ?? string.Empty,
                 RecommendedPrice = recommended,
-                FagotPrice = fagotMin,
-                FagotRub = "0.00"
+                OwnPrice = ownMin,
+                OwnRub = "0.00"
             };
 
-            FillFtpSlots(gridRow, row, ftpHeaderOrder, fagotMin);
+            FillFtpSlots(gridRow, row, ftpHeaderOrder, ownMin);
             list.Add(gridRow);
         }
 
         return list;
     }
 
-    /// <summary>«Топ · цена»: из прайса FTP с флагом «Фагот», иначе из локального DBF.</summary>
+    /// <summary>«Топ · цена»: из прайса FTP с флагом «наш прайс», иначе из локального DBF.</summary>
     private static decimal? ResolveTopPrice(PricingRow row, DbfColumnSettings columnSettings)
     {
         foreach (string? key in new[] { row.ProductName, row.ProductKey })
@@ -80,7 +80,7 @@ public static class ProductGridBuilder
                 continue;
             }
 
-            if (columnSettings.FagotFtpTopPriceByProductName.TryGetValue(key.Trim(), out decimal? v) &&
+            if (columnSettings.OwnFtpTopPriceByProductName.TryGetValue(key.Trim(), out decimal? v) &&
                 v.HasValue &&
                 v.Value > 0m)
             {
@@ -121,13 +121,13 @@ public static class ProductGridBuilder
         return row.FinalPrice;
     }
 
-    private static void FillFtpSlots(ProductGridRow gridRow, PricingRow row, IReadOnlyList<string> ftpHeaderOrder, decimal? fagotMin)
+    private static void FillFtpSlots(ProductGridRow gridRow, PricingRow row, IReadOnlyList<string> ftpHeaderOrder, decimal? ownMin)
     {
         for (int i = 0; i < ftpHeaderOrder.Count && i < MaxFtpSlots; i++)
         {
             string label = ftpHeaderOrder[i];
             decimal? ftpPrice = FindFtpPrice(row, label);
-            string? rub = FormatRubDiff(fagotMin, ftpPrice);
+            string? rub = FormatRubDiff(ownMin, ftpPrice);
             SetFtpSlot(gridRow, i, ftpPrice, rub);
         }
     }
@@ -135,7 +135,7 @@ public static class ProductGridBuilder
     private static decimal? FindFtpPrice(PricingRow row, string headerLabel)
     {
         decimal? pick = TryMatchPriceListMap(row.FtpSupplierPrices, headerLabel);
-        return pick ?? TryMatchPriceListMap(row.FagotPrices, headerLabel);
+        return pick ?? TryMatchPriceListMap(row.OwnPrices, headerLabel);
     }
 
     private static decimal? TryMatchPriceListMap(IReadOnlyDictionary<string, decimal?> map, string headerLabel)
@@ -161,14 +161,14 @@ public static class ProductGridBuilder
         return null;
     }
 
-    private static string? FormatRubDiff(decimal? fagotMin, decimal? ftpPrice)
+    private static string? FormatRubDiff(decimal? ownMin, decimal? ftpPrice)
     {
-        if (!fagotMin.HasValue || !ftpPrice.HasValue)
+        if (!ownMin.HasValue || !ftpPrice.HasValue)
         {
             return null;
         }
 
-        decimal d = fagotMin.Value - ftpPrice.Value;
+        decimal d = ownMin.Value - ftpPrice.Value;
         return d.ToString("0.00", CultureInfo.InvariantCulture);
     }
 

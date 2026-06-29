@@ -10,7 +10,7 @@
         x:Class="ExDeanon.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/app-logo.ico"
-        Title="Фагот — цены"
+        Title="ExDeanon — анализ цен"
         Width="1000"
         Height="700"
         MinWidth="780"
@@ -27,7 +27,7 @@
             <TextBlock VerticalAlignment="Center"
                        FontSize="22"
                        FontWeight="SemiBold"
-                       Text="Фагот — анализ цен" />
+                       Text="ExDeanon — анализ цен" />
             <Button Grid.Column="1"
                     MinWidth="120"
                     VerticalAlignment="Center"

@@ -12,46 +12,46 @@ public sealed class PricingService : IPricingService
         IReadOnlyList<PriceRecord> normalizedRecords,
         bool useGlobalMarkupMode = false)
     {
-        IReadOnlyList<string> fagotColumns = DistinctColumns(normalizedRecords, PriceSourceType.Fagot);
+        IReadOnlyList<string> ownColumns = DistinctColumns(normalizedRecords, PriceSourceType.Own);
         IReadOnlyList<string> ftpColumns = DistinctColumns(normalizedRecords, PriceSourceType.FtpSupplier);
         IReadOnlyList<string> competitorColumns = DistinctColumns(normalizedRecords, PriceSourceType.Competitor);
 
         var warnings = new List<string>();
 
-        var fagotEan13ToKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (PriceRecord r in normalizedRecords.Where(r => r.SourceType == PriceSourceType.Fagot))
+        var ownEan13ToKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (PriceRecord r in normalizedRecords.Where(r => r.SourceType == PriceSourceType.Own))
         {
             string ean = NormalizeEan13(r.Ean13);
             string nameKey = NormalizeForMatch(r.ProductKey);
-            if (ean.Length > 0 && !fagotEan13ToKey.ContainsKey(ean))
+            if (ean.Length > 0 && !ownEan13ToKey.ContainsKey(ean))
             {
-                fagotEan13ToKey[ean] = nameKey;
+                ownEan13ToKey[ean] = nameKey;
             }
         }
 
         var rows = normalizedRecords
-            .GroupBy(r => ResolveGroupKey(r, fagotEan13ToKey), StringComparer.OrdinalIgnoreCase)
+            .GroupBy(r => ResolveGroupKey(r, ownEan13ToKey), StringComparer.OrdinalIgnoreCase)
             .Select(group =>
             {
                 List<PriceRecord> candidates = group.ToList();
 
-                // Метаданные берём из Фагот-записи, если она есть в группе
-                PriceRecord? fagotMeta = candidates.FirstOrDefault(x => x.SourceType == PriceSourceType.Fagot);
-                PriceRecord meta = fagotMeta ?? candidates.First();
+                // Метаданные берём из наш записи, если она есть в группе
+                PriceRecord? ownMeta = candidates.FirstOrDefault(x => x.SourceType == PriceSourceType.Own);
+                PriceRecord meta = ownMeta ?? candidates.First();
 
-                string displayName = (fagotMeta?.ProductName?.Trim() is { Length: > 0 } fn)
+                string displayName = (ownMeta?.ProductName?.Trim() is { Length: > 0 } fn)
                     ? fn
                     : candidates.Select(x => x.ProductName).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x))?.Trim()
                       ?? meta.ProductName.Trim();
 
-                string productKey = fagotMeta?.ProductKey ?? meta.ProductKey;
+                string productKey = ownMeta?.ProductKey ?? meta.ProductKey;
 
-                var fagot = BuildColumnMap(candidates, fagotColumns, PriceSourceType.Fagot, displayName);
+                var own = BuildColumnMap(candidates, ownColumns, PriceSourceType.Own, displayName);
                 var ftp = BuildColumnMap(candidates, ftpColumns, PriceSourceType.FtpSupplier, displayName);
                 var competitors = BuildColumnMap(candidates, competitorColumns, PriceSourceType.Competitor, displayName);
 
                 decimal? baseOur = MinPositiveNullable(
-                    fagot.Values.Where(v => v.HasValue).Select(v => v!.Value));
+                    own.Values.Where(v => v.HasValue).Select(v => v!.Value));
 
                 IEnumerable<decimal> externalValues = competitors.Values
                     .Concat(ftp.Values)
@@ -78,7 +78,7 @@ public sealed class PricingService : IPricingService
                     lock (warnings)
                     {
                         warnings.Add(
-                            $"⚠ Подозрительная цена [{displayName}]: внешняя {minExternal.Value:0.##} << Фагот {baseOur.Value:0.##}. " +
+                            $"⚠ Подозрительная цена [{displayName}]: внешняя {minExternal.Value:0.##} << наш прайс {baseOur.Value:0.##}. " +
                             $"Источник: {culpritList}");
                     }
                 }
@@ -118,7 +118,7 @@ public sealed class PricingService : IPricingService
                     Manufacturer = string.IsNullOrWhiteSpace(meta.Manufacturer) ? null : meta.Manufacturer.Trim(),
                     Country = string.IsNullOrWhiteSpace(meta.Country) ? null : meta.Country.Trim(),
                     TopListPrice = candidates.Select(x => x.TopListPrice).FirstOrDefault(x => x.HasValue),
-                    FagotPrices = fagot,
+                    OwnPrices = own,
                     FtpSupplierPrices = ftp,
                     CompetitorPrices = competitors,
                     BaseOurPrice = baseOur,
@@ -132,11 +132,11 @@ public sealed class PricingService : IPricingService
             .OrderBy(r => r.ProductKey, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        bool hasFagotSource = normalizedRecords.Any(r => r.SourceType == PriceSourceType.Fagot);
-        if (hasFagotSource)
+        bool hasOwnSource = normalizedRecords.Any(r => r.SourceType == PriceSourceType.Own);
+        if (hasOwnSource)
         {
             rows = rows
-                .Where(r => r.FagotPrices.Values.Any(v => v is > 0m))
+                .Where(r => r.OwnPrices.Values.Any(v => v is > 0m))
                 .ToList();
         }
 
@@ -148,7 +148,7 @@ public sealed class PricingService : IPricingService
 
         return new PricingReport
         {
-            FagotColumns = fagotColumns,
+            OwnColumns = ownColumns,
             FtpSupplierColumns = ftpColumns,
             CompetitorColumns = competitorColumns,
             Rows = rows,
@@ -178,7 +178,7 @@ public sealed class PricingService : IPricingService
             ? string.Empty
             : NormalizeForMatch(preferredName);
 
-        // exactByColumn: минимум только среди строк с точным совпадением имени товара Фагота
+        // exactByColumn: минимум только среди строк с точным совпадением имени товара нашего прайса
         var exactByColumn = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         var minByColumn = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
 
@@ -218,12 +218,12 @@ public sealed class PricingService : IPricingService
         return map;
     }
 
-    private static string ResolveGroupKey(PriceRecord r, IReadOnlyDictionary<string, string> fagotEan13ToKey)
+    private static string ResolveGroupKey(PriceRecord r, IReadOnlyDictionary<string, string> ownEan13ToKey)
     {
-        if (r.SourceType != PriceSourceType.Fagot)
+        if (r.SourceType != PriceSourceType.Own)
         {
             string ean = NormalizeEan13(r.Ean13);
-            if (ean.Length > 0 && fagotEan13ToKey.TryGetValue(ean, out string? mappedKey))
+            if (ean.Length > 0 && ownEan13ToKey.TryGetValue(ean, out string? mappedKey))
             {
                 return mappedKey;
             }

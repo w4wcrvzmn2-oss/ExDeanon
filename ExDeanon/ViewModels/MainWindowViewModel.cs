@@ -20,7 +20,7 @@ namespace ExDeanon.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly record struct FagotTemplateSource(
+    private readonly record struct OwnTemplateSource(
         string DbfPath,
         IReadOnlyList<string> PriceColumns,
         string ProductNameColumn,
@@ -354,16 +354,16 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
-        FagotTemplateSource? template = ResolveFagotTemplateSource();
+        OwnTemplateSource? template = ResolveOwnTemplateSource();
         if (!template.HasValue)
         {
-            AddLog("Не найден исходный DBF Фагот. Загрузите локальный Фагот-файл (Load DBF Files) или укажите локальный источник с флагом «Прайс Фагот».");
+            AddLog("Не найден исходный DBF наш прайс. Загрузите локальный наш файл (Load DBF Files) или укажите локальный источник с флагом «Наш прайс».");
             return;
         }
 
         if (template.Value.PriceColumns.Count == 0)
         {
-            AddLog("Не удалось определить колонку цены Фагот (в Справке заполните «Цена Топ» или первую колонку в «Цены»).");
+            AddLog("Не удалось определить колонку цены наш прайс (в Справке заполните «Цена Топ» или первую колонку в «Цены»).");
             return;
         }
 
@@ -382,15 +382,15 @@ public partial class MainWindowViewModel : ViewModelBase
             .ToList();
         if (rowsWithRecommendations.Count == 0)
         {
-            AddLog("Нет строк с рекомендуемой ценой для добавки Фагот.");
+            AddLog("Нет строк с рекомендуемой ценой для добавки наш прайс.");
             return;
         }
 
         AddLog($"Одобрить: строк с ценой для записи = {rowsWithRecommendations.Count}");
 
-        StatusMessage = "Подготовка добавки Фагот (DBF)…";
+        StatusMessage = "Подготовка добавки наш прайс (DBF)…";
         AddLog(StatusMessage);
-        FagotUpdateResult result = await _excelExportService.ApplyFagotSupplementInPlaceAsync(
+        OwnUpdateResult result = await _excelExportService.ApplyOwnSupplementInPlaceAsync(
             template.Value.DbfPath,
             template.Value.PriceColumns,
             template.Value.ProductNameColumn,
@@ -405,7 +405,7 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
-        StatusMessage = $"Файл Фагот обновлён на месте: {template.Value.DbfPath}";
+        StatusMessage = $"Файл наш прайс обновлён на месте: {template.Value.DbfPath}";
         AddLog(StatusMessage);
         AddLog($"Обновлено строк по цене: {result.UpdatedRows} из {result.TotalRows}.");
         if (result.UpdatedRows == 0 && result.TotalRows > 0)
@@ -439,13 +439,13 @@ public partial class MainWindowViewModel : ViewModelBase
             .ToList();
     }
 
-    private FagotTemplateSource? ResolveFagotTemplateSource()
+    private OwnTemplateSource? ResolveOwnTemplateSource()
     {
         // Приоритет: источник из вкладки FTP с явно настроенными колонками.
         // Загруженный через Load DBF Files файл использует глобальные настройки вкладки «Колонки DBF»,
         // что неверно когда пользователь настроил колонки только в карточке FTP.
         FtpPricelistSource? localFlagged = ColumnSettings.FtpPricelistSources.FirstOrDefault(x =>
-            x.IsFagotTopPriceSource &&
+            x.IsOwnTopPriceSource &&
             x.IsLocalFileSource &&
             !string.IsNullOrWhiteSpace(x.LocalDbfPath) &&
             File.Exists(x.LocalDbfPath));
@@ -464,7 +464,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            return new FagotTemplateSource(
+            return new OwnTemplateSource(
                 localFlagged.LocalDbfPath.Trim(),
                 mergedCols,
                 localFlagged.FtpProductNameColumn.Trim(),
@@ -472,17 +472,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 FtpEncodingHelper.GetEncoding(localFlagged.EncodingOption).CodePage);
         }
 
-        LoadedFile? localFagot = _loadedFiles.FirstOrDefault(x =>
-            x.SourceType == PriceSourceType.Fagot &&
+        LoadedFile? localOwn = _loadedFiles.FirstOrDefault(x =>
+            x.SourceType == PriceSourceType.Own &&
             !string.IsNullOrWhiteSpace(x.FullPath) &&
             File.Exists(x.FullPath));
-        if (localFagot is not null)
+        if (localOwn is not null)
         {
             string? codeCol = string.IsNullOrWhiteSpace(ColumnSettings.ProductCodeColumn)
                 ? null
                 : ColumnSettings.ProductCodeColumn.Trim();
-            return new FagotTemplateSource(
-                localFagot.FullPath,
+            return new OwnTemplateSource(
+                localOwn.FullPath,
                 ResolveMainPriceColumns(),
                 ColumnSettings.ProductNameColumn.Trim(),
                 codeCol,

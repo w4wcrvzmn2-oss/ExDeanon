@@ -6,7 +6,7 @@ using ExDeanon.Models;
 
 namespace ExDeanon.Services;
 
-public sealed record FagotUpdateResult(
+public sealed record OwnUpdateResult(
     bool Success,
     string? BackupPath,
     int TotalRows,
@@ -16,7 +16,7 @@ public sealed record FagotUpdateResult(
 public interface IExcelExportService
 {
     Task<string?> SaveReportAsync(Window owner, PricingReport report);
-    Task<FagotUpdateResult> ApplyFagotSupplementInPlaceAsync(
+    Task<OwnUpdateResult> ApplyOwnSupplementInPlaceAsync(
         string sourceDbfPath,
         IReadOnlyList<string> priceColumns,
         string productNameColumn,

@@ -4,7 +4,7 @@ namespace ExDeanon.Models;
 
 public sealed class PricingReport
 {
-    public required IReadOnlyList<string> FagotColumns { get; init; }
+    public required IReadOnlyList<string> OwnColumns { get; init; }
     public required IReadOnlyList<string> FtpSupplierColumns { get; init; }
     public required IReadOnlyList<string> CompetitorColumns { get; init; }
     public required IReadOnlyList<PricingRow> Rows { get; init; }

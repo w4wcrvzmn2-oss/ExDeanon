@@ -11,11 +11,11 @@ public sealed class PricingRow
     public string? Country { get; init; }
     public decimal? TopListPrice { get; init; }
 
-    public required Dictionary<string, decimal?> FagotPrices { get; init; }
+    public required Dictionary<string, decimal?> OwnPrices { get; init; }
     public required Dictionary<string, decimal?> FtpSupplierPrices { get; init; }
     public required Dictionary<string, decimal?> CompetitorPrices { get; init; }
 
-    /// <summary>Минимум по нашим ценам (только Фагот).</summary>
+    /// <summary>Минимум по нашим ценам (только наш прайс).</summary>
     public decimal? BaseOurPrice { get; init; }
 
     public decimal? MinExternalPrice { get; init; }

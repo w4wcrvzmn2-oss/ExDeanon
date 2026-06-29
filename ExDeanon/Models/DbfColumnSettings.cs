@@ -44,9 +44,9 @@ public partial class DbfColumnSettings : ObservableObject
     public ObservableCollection<MergedPrepItem> FtpUnifiedPrepList { get; } = [];
 
     /// <summary>
-    /// После «Обновить список с FTP»: цена «Топ» из прайса FTP, помеченного как Фагот (ключ — наименование).
+    /// После «Обновить список с FTP»: цена «Топ» из прайса FTP, помеченного как наш прайс (ключ — наименование).
     /// </summary>
-    public Dictionary<string, decimal?> FagotFtpTopPriceByProductName { get; } =
+    public Dictionary<string, decimal?> OwnFtpTopPriceByProductName { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Сохранённые ширины колонок главной таблицы (ключ — свойство строки).</summary>

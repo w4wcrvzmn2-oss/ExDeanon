@@ -21,7 +21,7 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
         CancellationToken cancellationToken = default)
     {
         settings.FtpUnifiedPrepList.Clear();
-        settings.FagotFtpTopPriceByProductName.Clear();
+        settings.OwnFtpTopPriceByProductName.Clear();
         var aggregate = new Dictionary<string, MergedPrepItem>(StringComparer.OrdinalIgnoreCase);
         var ftpPriceRecords = new List<PriceRecord>();
 
@@ -88,7 +88,7 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
                 src.LastMergeRowCount = rows.Count;
                 src.LastMergePricesAdded = addedForPricing;
 
-                if (src.IsFagotTopPriceSource)
+                if (src.IsOwnTopPriceSource)
                 {
                     foreach (CatalogRow row in rows)
                     {
@@ -98,7 +98,7 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
                             continue;
                         }
 
-                        settings.FagotFtpTopPriceByProductName[nk] = row.TopNumeric;
+                        settings.OwnFtpTopPriceByProductName[nk] = row.TopNumeric;
                     }
 
                     progress?.Report($"{label}: цены «Топ» для основной таблицы — {rows.Count(r => r.TopNumeric.HasValue)} строк.");
@@ -165,7 +165,7 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
         PricingCatalogValidation.FtpSourceDisplayName(src);
 
     /// <summary>
-    /// Прайс с отметкой «Фагот (Топ)» — наши цены (<see cref="PriceSourceType.Fagot"/>), иначе внешний поставщик.
+    /// Прайс с отметкой «наш прайс (Топ)» — наши цены (<see cref="PriceSourceType.Own"/>), иначе внешний поставщик.
     /// </summary>
     private static void AppendPricingRecordsFromCatalogRow(
         List<PriceRecord> sink,
@@ -182,11 +182,11 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
         string? code = string.IsNullOrWhiteSpace(row.Code) ? null : row.Code.Trim();
         string productKey = ProductKeyHelper.FromCodeOrName(code, name);
 
-        if (src.IsFagotTopPriceSource)
+        if (src.IsOwnTopPriceSource)
         {
-            decimal? fagotPrice = row.ResolvedSupplierPrice is > 0m ? row.ResolvedSupplierPrice : null;
-            fagotPrice ??= row.TopNumeric is > 0m ? row.TopNumeric : null;
-            if (!fagotPrice.HasValue || fagotPrice.Value <= 0m)
+            decimal? ownPrice = row.ResolvedSupplierPrice is > 0m ? row.ResolvedSupplierPrice : null;
+            ownPrice ??= row.TopNumeric is > 0m ? row.TopNumeric : null;
+            if (!ownPrice.HasValue || ownPrice.Value <= 0m)
             {
                 return;
             }
@@ -199,9 +199,9 @@ public sealed class FtpCatalogMergeService : IFtpCatalogMergeService
                 Manufacturer = row.Manufacturer,
                 Country = row.Country,
                 TopListPrice = row.TopNumeric,
-                Price = fagotPrice.Value,
+                Price = ownPrice.Value,
                 PriceListName = priceListLabel,
-                SourceType = PriceSourceType.Fagot,
+                SourceType = PriceSourceType.Own,
                 SupplierUnitPrice = row.SupplierUnitNumeric,
                 Ean13 = row.Ean13
             });

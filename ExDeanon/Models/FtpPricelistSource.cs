@@ -43,9 +43,9 @@ public partial class FtpPricelistSource : ObservableObject
     [ObservableProperty]
     private string _localDbfPath = "";
 
-    /// <summary>Прайс Фагот с FTP: колонка «Топ · цена» в основной таблице берётся отсюда (по наименованию).</summary>
+    /// <summary>Наш прайс с FTP: колонка «Топ · цена» в основной таблице берётся отсюда (по наименованию).</summary>
     [ObservableProperty]
-    private bool _isFagotTopPriceSource;
+    private bool _isOwnTopPriceSource;
 
     /// <summary>Галочка «загружать при Process». Снятая — источник не грузится, но остаётся в списке.</summary>
     [ObservableProperty]
@@ -142,7 +142,7 @@ public partial class FtpPricelistSource : ObservableObject
         c.Id = Guid.NewGuid();
         c.CreatedAtUtc = DateTime.UtcNow;
         c.IsEnabledForLoad = IsEnabledForLoad;
-        c.IsFagotTopPriceSource = IsFagotTopPriceSource;
+        c.IsOwnTopPriceSource = IsOwnTopPriceSource;
         c.SourcePriceAdjustmentInput = SourcePriceAdjustmentInput;
         c.SourcePriceAdjustmentPercent = SourcePriceAdjustmentPercent;
         return c;

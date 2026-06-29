@@ -153,8 +153,8 @@ public partial class MainWindow : Window
         Add("ФАГОТ", "Производитель", nameof(ProductGridRow.Manufacturer), "#2E3A87", 120);
         Add("ФАГОТ", "Страна", nameof(ProductGridRow.Country), "#2E3A87", 90);
         Add("РЕЗУЛЬТАТ", "Rec цена", nameof(ProductGridRow.RecommendedPrice), "#2F6F59", 88);
-        Add("ФАГОТ", "Наша цена", nameof(ProductGridRow.FagotPrice), "#2E3A87", 100);
-        Add("ФАГОТ", "Руб", nameof(ProductGridRow.FagotRub), "#2E3A87", 72);
+        Add("ФАГОТ", "Наша цена", nameof(ProductGridRow.OwnPrice), "#2E3A87", 100);
+        Add("ФАГОТ", "Руб", nameof(ProductGridRow.OwnRub), "#2E3A87", 72);
 
         IReadOnlyList<string> ftpHeaders = _vm?.FtpColumnHeaders ?? Array.Empty<string>();
         for (int i = 0; i < ftpHeaders.Count && i < ProductGridBuilder.MaxFtpSlots; i++)
@@ -236,7 +236,7 @@ public partial class MainWindow : Window
     {
         return path == nameof(ProductGridRow.TopPrice) ||
                path == nameof(ProductGridRow.RecommendedPrice) ||
-               path == nameof(ProductGridRow.FagotPrice) ||
+               path == nameof(ProductGridRow.OwnPrice) ||
                path == nameof(ProductGridRow.Ftp0Price) ||
                path == nameof(ProductGridRow.Ftp1Price) ||
                path == nameof(ProductGridRow.Ftp2Price) ||

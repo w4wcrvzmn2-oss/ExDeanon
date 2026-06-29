@@ -15,7 +15,7 @@ public sealed class FileLoaderService : IFileLoaderService
         IReadOnlyList<IStorageFile> files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = true,
-            Title = "Выберите DBF (Фагот; остальное — внешние прайсы)",
+            Title = "Выберите DBF (наш прайс; остальное — внешние прайсы)",
             FileTypeFilter =
             [
                 new FilePickerFileType("DBF files")
@@ -52,10 +52,10 @@ public sealed class FileLoaderService : IFileLoaderService
     {
         string normalized = fileName.Trim().ToLowerInvariant();
 
-        string[] fagotKeys = ["fagot", "фагот", "afarma", "афарма", "фармснаб", "pharmsnab"];
-        if (fagotKeys.Any(key => normalized.Contains(key)))
+        string[] ownKeys = ["own", "наш", "afarma", "афарма", "фармснаб", "pharmsnab"];
+        if (ownKeys.Any(key => normalized.Contains(key)))
         {
-            return PriceSourceType.Fagot;
+            return PriceSourceType.Own;
         }
 
         string[] ftpKeys = ["ftp_", "ftp-", "_ftp"];

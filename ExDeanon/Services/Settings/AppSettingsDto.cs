@@ -56,7 +56,7 @@ internal sealed class FtpSourceDto
     public string RemoteFileName { get; set; } = "price.dbf";
     public bool UsePassive { get; set; } = true;
     public bool UseFtps { get; set; }
-    public bool IsFagotTopPriceSource { get; set; }
+    public bool IsOwnTopPriceSource { get; set; }
 
     /// <summary>Загружать источник при Process. Старые конфиги без поля считаем включёнными.</summary>
     public bool IsEnabledForLoad { get; set; } = true;

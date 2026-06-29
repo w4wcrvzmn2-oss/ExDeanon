@@ -68,7 +68,7 @@ public partial class HelpWindowViewModel : ViewModelBase
                     SourceId = s.Id,
                     SourceLabel = s.LoadListLabel,
                     Included = true,
-                    IsOurs = s.IsFagotTopPriceSource
+                    IsOurs = s.IsOwnTopPriceSource
                 });
             }
             else
