@@ -241,11 +241,6 @@ public sealed class ExcelExportService : IExcelExportService
                 }
             }
 
-            using (FileStream output = File.Open(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                output.Write(data, 0, data.Length);
-            }
-
             if (!inPlace)
             {
                 string? destDir = Path.GetDirectoryName(finalDest);
@@ -255,7 +250,9 @@ public sealed class ExcelExportService : IExcelExportService
                 }
             }
 
-            File.Copy(tempPath, finalDest, overwrite: true);
+            // Запись «поверх» с разделяемым доступом и повторами — работает, даже если
+            // исходный файл держит открытым другой процесс (не эксклюзивно).
+            DbfFileAccess.WriteAllBytesShared(finalDest, data);
             return Task.FromResult(new OwnUpdateResult(true, null, totalRows, updatedRows));
         }
         catch (Exception ex)

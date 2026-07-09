@@ -14,8 +14,17 @@ public static class DbfSchemaHelper
     // Имена полей в заголовке DBF — ASCII, поэтому кодировка для их чтения не нужна.
     public static IReadOnlyList<string> ReadColumns(string dbfPath)
     {
-        using Table table = Table.Open(dbfPath);
-        return table.Columns.Select(c => c.Name).ToList();
+        // Снапшот с разделяемым доступом — файл может быть занят другим процессом.
+        string snapshot = DbfFileAccess.CopyToTempShared(dbfPath);
+        try
+        {
+            using Table table = Table.Open(snapshot);
+            return table.Columns.Select(c => c.Name).ToList();
+        }
+        finally
+        {
+            DbfFileAccess.TryDeleteTemp(snapshot);
+        }
     }
 
     public sealed record ColumnGuess(

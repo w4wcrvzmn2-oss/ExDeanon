@@ -14,7 +14,10 @@ public sealed class ExcelParserService : IExcelParserService
     public Task<IReadOnlyList<PriceRecord>> ParseAsync(IReadOnlyList<LoadedFile> files, DbfParseOptions options)
     {
         List<PriceRecord> records = [];
+        var snapshots = new List<string>();
 
+        try
+        {
         foreach (LoadedFile file in files)
         {
             if (!File.Exists(file.FullPath))
@@ -27,7 +30,10 @@ public sealed class ExcelParserService : IExcelParserService
                 continue;
             }
 
-            using Table table = Table.Open(file.FullPath);
+            // Читаем через снапшот с разделяемым доступом — файл может быть занят другим процессом.
+            string snapshot = DbfFileAccess.CopyToTempShared(file.FullPath);
+            snapshots.Add(snapshot);
+            using Table table = Table.Open(snapshot);
             Reader reader = table.OpenReader(System.Text.Encoding.GetEncoding(866));
 
             if (!HasColumn(table, options.ProductNameColumn))
@@ -92,6 +98,14 @@ public sealed class ExcelParserService : IExcelParserService
                         Ean13 = ean13
                     });
                 }
+            }
+        }
+        }
+        finally
+        {
+            foreach (string t in snapshots)
+            {
+                DbfFileAccess.TryDeleteTemp(t);
             }
         }
 
